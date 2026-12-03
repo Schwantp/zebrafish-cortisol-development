@@ -8,3 +8,7 @@ genome/
 442102-star-sa-err.txt
 442102-star-sa-out.txt
 generate_manifest.ipynb
+442107-star_alignment-err.txt
+.gitignore
+star/
+442107-star_alignment-out.txt
