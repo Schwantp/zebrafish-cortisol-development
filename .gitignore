@@ -4,3 +4,6 @@
 439778-multiqc-out.txt
 trimmed/
 441936-fastqc_trimmed_out.txt
+genome/
+442102-star-sa-err.txt
+442102-star-sa-out.txt
