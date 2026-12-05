@@ -12,3 +12,5 @@ generate_manifest.ipynb
 .gitignore
 star/
 442107-star_alignment-out.txt
+442959-star_alignment-err.txt
+442959-star_alignment-out.txt
