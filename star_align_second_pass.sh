@@ -34,5 +34,6 @@ STAR \
 --outSAMunmapped Within \
 --outSAMattributes NH HI AS nM RG \
 --outFileNamePrefix star/ \
+--limitSjdbInsertNsj 2535431 \
 --sjdbFileChrStartEnd star/SJ.out.tab
 mv star/Log.final.out star/second-pass.final.out
