@@ -21,7 +21,7 @@
 #SBATCH --mail-type=ALL		# What notifications should be emailed about? (Options: NONE, ALL, BEGIN, END, FAIL, QUEUE) 
 
 # ---- YOUR SCRIPT ---- #
-# My first job failed sometime between finishing the first and second passes with exit code 1, so I need to rerunt the second pass
+# My first job failed sometime between finishing the first and second passes with exit code 1, so I need to rerun the second pass
 module load python-libs
 source activate zebrafish-rna-seq
 STAR \
