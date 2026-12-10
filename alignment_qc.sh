@@ -21,6 +21,11 @@
 #SBATCH --mail-type=ALL		# What notifications should be emailed about? (Options: NONE, ALL, BEGIN, END, FAIL, QUEUE) 
 
 # ---- YOUR SCRIPT ---- #
+module load python-libs
+source activate zebrafish-rna-seq
 samtools flagstat star/Aligned.out.bam
 samtools sort -@ 32 -o star/Aligned_sorted.out.bam star/Aligned.out.bam
-qualimap bamqc -nt 32 --java-mem-size=64G -outdir star/bam -bam star/Aligned_sorted.out.bam  --feature-file genome/annotations.gtf
+# qualimap bamqc -nt 32 --java-mem-size=64G -outdir star/bam -bam star/Aligned_sorted.out.bam  --feature-file genome/annotations.gtf
+# /var/log/slurm/job444483/slurm_script: line 26: qualimap: command not found
+# error while running as a script
+# so comment out command and rerun in jupyter notebook

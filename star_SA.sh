@@ -21,7 +21,6 @@
 #SBATCH --mail-type=ALL		# What notifications should be emailed about? (Options: NONE, ALL, BEGIN, END, FAIL, QUEUE) 
 
 # ---- YOUR SCRIPT ---- #
-
 module load python-libs
 source activate zebrafish-rna-seq
 STAR \
