@@ -16,6 +16,7 @@
 #SBATCH --ntasks-per-node=32	# How many CPU cores do you want to use per node (max 64)?
 #SBATCH --nodes=1		# How many nodes do you need to use at once?
 ##SBATCH --gpus=0		# Do you require a graphics card? How many (up to 3 per node)? Remove the first "#" to activate.
+#SBATCH --account=2271.biol.343.001
 
 # -- Email Support -- #
 #SBATCH --mail-type=ALL		# What notifications should be emailed about? (Options: NONE, ALL, BEGIN, END, FAIL, QUEUE) 

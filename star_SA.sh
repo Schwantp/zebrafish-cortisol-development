@@ -9,7 +9,7 @@
 
 #SBATCH --partition=week	# Which group of nodes do you want to use? Use "GPU" for graphics card support
 #SBATCH --time=7-00:00:00	# What is the max time you expect the job to finish by? DD-HH:MM:SS
-##SBATCH --account=
+#SBATCH --account=2271.biol.343.001
 
 # -- Resource Requirements -- #
 #SBATCH --mem=128G		# How much memory do you need?
