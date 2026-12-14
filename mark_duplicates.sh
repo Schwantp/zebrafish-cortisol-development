@@ -12,8 +12,10 @@
 #SBATCH --account=2271.biol.343.001
 
 # -- Resource Requirements -- #
-#SBATCH --mem=64G		# How much memory do you need?
-#SBATCH --ntasks-per-node=32	# How many CPU cores do you want to use per node (max 64)?
+#SBATCH --mem=128G		# How much memory do you need?
+## Ran out of memory last time try again with double
+#SBATCH --ntasks-per-node=8	# How many CPU cores do you want to use per node (max 64)?
+## Turns out picard mark duplicates uses <10% of available CPU on 32 cores
 #SBATCH --nodes=1		# How many nodes do you need to use at once?
 ##SBATCH --gpus=0		# Do you require a graphics card? How many (up to 3 per node)? Remove the first "#" to activate.
 
