@@ -29,4 +29,5 @@ picard MarkDuplicates \
     -I star/Aligned_sorted.out.bam \
     -M alignment/star_duplicates \
     -O alignment/star.bam \
-    --VALIDATION_STRINGENCY SILENT
+    --VALIDATION_STRINGENCY SILENT \
+    --TMP_DIR alignment/tmp
