@@ -4,6 +4,7 @@ channels:
   - bioconda
   - defaults
 dependencies:
+  - seaborn=0.13.2
   - qualimap=2.3
   - _libgcc_mutex=0.1=conda_forge
   - _openmp_mutex=4.5=2_gnu
