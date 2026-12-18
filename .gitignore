@@ -23,3 +23,4 @@ star/
 445703-mark_duplicates-out.txt
 script_outputs/
 alignment/
+.snakemake/
