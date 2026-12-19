@@ -24,3 +24,4 @@ star/
 script_outputs/
 alignment/
 .snakemake/
+snake_trimmed/

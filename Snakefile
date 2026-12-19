@@ -26,12 +26,12 @@ rule trim:
         R1="00_fastq/{sample}_R1_001.fastq.gz",
         R2="00_fastq/{sample}_R2_001.fastq.gz"
     output:
-        'snake_trimmed/{sample}_R1_001.fastq.gz',
-        'snake_trimmed/{sample}_R2_001.fastq.gz'
+        oR1='snake_trimmed/{sample}_R1_001.fastq.gz',
+        oR2='snake_trimmed/{sample}_R2_001.fastq.gz'
     shell:
         'cutadapt -a AGATCGGAAGAGCACACGTCTGAACTCCAGTCA -A AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT -j 32 -q 20 -Q 20 -m 20 \
-            -o ./trimmed/{wildcards.sample}_R1_001.fastq.gz \
-            -p ./trimmed/{wildcards.sample}_R2_001.fastq.gz \
+            -o {output.oR1} \
+            -p {output.oR2} \
             {input.R1} {input.R2}; '
 
 
