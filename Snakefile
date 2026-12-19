@@ -6,16 +6,19 @@ rule all:
         expand("00_fastq/snake_qc/{fastq}_R1_001_fastqc.html", fastq=config['fastqs']) + expand("00_fastq/snake_qc/{fastq}_R2_001_fastqc.html", fastq=config['fastqs'])
         # # expand is a python function and you can add lists with +  in python
 
-
+# notice that sample here isn't the same as sample in rule trim
+# This makes sense because we need to trim every fastq individually, but when we trim we want to keep paired ends in mind.
+# {sample} isn't specified elsewhere in the code
+# instead it's inferred by what we need to make the requested files in rule all, so it's reasonable that we would have two different samples
 rule fastqc:
     input:
-        "00_fastq/{sample}.fastq.gz"
+        "00_fastq/{sample_long}.fastq.gz"
     output:
-        "00_fastq/snake_qc/{sample}_fastqc.html"
-    # threads:
-    #     32
+        "00_fastq/snake_qc/{sample_long}_fastqc.html"
+    threads:
+        32
     shell:
-        'fastqc -t 32 {input} -o 00_fastq/snake_qc'
+        'fastqc -t {threads} {input} -o 00_fastq/snake_qc'
 
 rule trim:
     input:
@@ -32,11 +35,3 @@ rule trim:
             {input.R1} {input.R2}; '
 
 
-# !for fastq in 00_fastq/*_R1_001.fastq.gz; do \
-#     sample_name=$(basename "$fastq" _R1_001.fastq.gz); \
-#     echo "Trimming $sample_name"; \
-#     cutadapt -a AGATCGGAAGAGCACACGTCTGAACTCCAGTCA -A AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT -j 32 -q 20 -Q 20 -m 20 \
-#         -o ./trimmed/${sample_name}_R1_001.fastq.gz \
-#         -p ./trimmed/${sample_name}_R2_001.fastq.gz \
-#         00_fastq/${sample_name}_R1_001.fastq.gz 00_fastq/${sample_name}_R2_001.fastq.gz; \
-# done
