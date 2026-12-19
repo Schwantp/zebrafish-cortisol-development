@@ -2,6 +2,7 @@ configfile: "snake_config.yaml"
 
 rule all:
     input:
+        expand('snake_trimmed/snake_qc/{fastq}_R1_001_fastqc.html', fastq=config['fastqs']) + expand('snake_trimmed/snake_qc/{fastq}_R2_001_fastqc.html', fastq=config['fastqs']),
         expand('snake_trimmed/{fastq}_R1_001.fastq.gz', fastq=config['fastqs']),
         expand("00_fastq/snake_qc/{fastq}_R1_001_fastqc.html", fastq=config['fastqs']) + expand("00_fastq/snake_qc/{fastq}_R2_001_fastqc.html", fastq=config['fastqs'])
         # # expand is a python function and you can add lists with +  in python
@@ -34,4 +35,13 @@ rule trim:
             -p {output.oR2} \
             {input.R1} {input.R2}; '
 
+rule trim_qc:
+    input:
+        'snake_trimmed/{sample_long}.fastq.gz'
+    output:
+        'snake_trimmed/snake_qc/{sample_long}_fastqc.html'
+    threads:
+        32
+    shell:
+        'fastqc -t {threads} {input} -o snake_trimmed/snake_qc'
 
