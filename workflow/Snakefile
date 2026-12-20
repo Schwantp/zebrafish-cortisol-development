@@ -11,7 +11,9 @@ rule all:
         # 'genome/annotations.gtf',
         # 'genome/star/SA'
         # 'star/second-pass.final.out'
-        'star/Aligned_sorted.bam'
+        # 'star/Aligned_sorted.bam'
+        # 'alignment/star.bam'
+        'alignment/star_counts.tsv'
         # # expand is a python function and you can add lists with +  in python
 
 rule all_multiqcs:
@@ -158,3 +160,38 @@ rule sort:
     threads: 32
     shell:
         'samtools sort -@ {threads} -o {output} {input}'
+
+rule mark_duplicates:
+    input:
+        'star/Aligned_sorted.bam'
+    output:
+        'alignment/star.bam'
+    shell:
+        'picard MarkDuplicates \
+            -I {input}\
+            -M alignment/star_duplicates \
+            -O {output} \
+            --VALIDATION_STRINGENCY SILENT \
+            --TMP_DIR alignment/tmp'
+
+rule count:
+    input:
+        star='alignment/star.bam',
+        annotations='genome/annotations.gtf'
+        
+    output:
+        'alignment/star_counts.tsv'
+    threads: 32
+    shell:
+        'featureCounts \
+            {input.star} \
+            -T {threads} \
+            -p \
+            --byReadGroup \
+            --ignoreDup \
+            -M \
+            --fraction \
+            -s 2 \
+            -a {input.annotations} \
+            -o {output} \
+            --verbose'
