@@ -7,8 +7,10 @@ rule all:
     input:
         # expand('workflow/snake_trimmed/{fastq}_R1_001.fastq.gz', fastq=config['fastqs']),
         'workflow/snake_final/snake_multiqc/multiqc_report.html',
-        'genome/genome.fna',
-        'genome/annotations.gtf'
+        # 'genome/genome.fna',
+        # 'genome/annotations.gtf',
+        # 'genome/star/SA'
+        'star/first-pass.final.out'
         # # expand is a python function and you can add lists with +  in python
 
 rule all_multiqcs:
@@ -61,6 +63,7 @@ rule trim_qc:
     shell:
         'fastqc -t {threads} {input} -o workflow/snake_trimmed/snake_qc'
 
+# TODO: check whether this runs without error
 rule get_genome:
     input:
     output:
@@ -69,6 +72,7 @@ rule get_genome:
         'wget -nc -O genome/genome.fna.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.fna.gz'
         'gzip -d -f genome/genome.fna.gz'
 
+# TODO: check whether this runs without error
 rule get_genome_annotations:
     input:
     output:
@@ -76,3 +80,47 @@ rule get_genome_annotations:
     shell:
         'wget -nc -O genome/annotations.gtf.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.gtf.gz'
         'gzip -f -d genome/annotations.gtf.gz'
+
+# TODO: check whether this runs without error
+# star won't be doubled in pipeline because
+# it's large and memory intensive
+# it can't be split into smaller chunks so we can't run a smaller test dataset on it
+rule star_suffix_array:
+    input:
+        genome='genome/genome.fna',
+        annotations='genome/annotations.gtf'
+    output:
+        'genome/star/SA'
+    threads:
+        32
+    shell:
+# max sequence length is 150 so sjdb Overhang =149
+        'STAR \
+--runThreadN {threads} \
+--runMode genomeGenerate \
+--genomeDir genome/star \
+--genomeFastaFiles {input.genome} \
+--sjdbGTFfile {input.annotations} \
+--sjdbOverhang 49 \
+--genomeSAindexNbases 13'
+
+
+# TODO: check whether this runs without error
+rule star_first_pass:
+    input:
+        'genome/star/SA'
+    output:
+        'star/first-pass.final.out'
+    threads: 32
+    shell:
+        'STAR \
+--runThreadN 32 \
+--runMode alignReads \
+--genomeDir genome/star \
+--readFilesManifest manifest.tsv \
+--readFilesCommand zcat \
+--outSAMtype BAM Unsorted \
+--outSAMunmapped Within \
+--outFileNamePrefix star/'
+        'mv star/Log.final.out star/first-pass.final.out'
+
