@@ -10,7 +10,7 @@ rule all:
         # 'genome/genome.fna',
         # 'genome/annotations.gtf',
         # 'genome/star/SA'
-        'star/first-pass.final.out'
+        'star/second-pass.final.out'
         # # expand is a python function and you can add lists with +  in python
 
 rule all_multiqcs:
@@ -124,3 +124,24 @@ rule star_first_pass:
 --outFileNamePrefix star/'
         'mv star/Log.final.out star/first-pass.final.out'
 
+# TODO: check to see whether this runs
+rule star_second_pass:
+    input:
+        'star/first-pass.final.out'
+    output:
+        'star/second-pass.final.out'
+    threads: 32
+    shell:
+        'STAR \
+--runThreadN 32 \
+--runMode alignReads \
+--genomeDir genome/star \
+--readFilesManifest manifest.tsv \
+--readFilesCommand zcat \
+--outSAMtype BAM Unsorted \
+--outSAMunmapped Within \
+--outSAMattributes NH HI AS nM RG \
+--outFileNamePrefix star/ \
+--limitSjdbInsertNsj 2535431 \
+--sjdbFileChrStartEnd star/SJ.out.tab'
+        'mv star/Log.final.out star/second-pass.final.out'
