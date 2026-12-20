@@ -6,7 +6,9 @@ configfile: "workflow/snake_config.yaml"
 rule all:
     input:
         # expand('workflow/snake_trimmed/{fastq}_R1_001.fastq.gz', fastq=config['fastqs']),
-        'workflow/snake_final/snake_multiqc/multiqc_report.html'
+        'workflow/snake_final/snake_multiqc/multiqc_report.html',
+        'genome/genome.fna',
+        'genome/annotations.gtf'
         # # expand is a python function and you can add lists with +  in python
 
 rule all_multiqcs:
@@ -59,9 +61,18 @@ rule trim_qc:
     shell:
         'fastqc -t {threads} {input} -o workflow/snake_trimmed/snake_qc'
 
-# rule get_genome:
-#     input:
-    
-#     output:
+rule get_genome:
+    input:
+    output:
+        'genome/genome.fna'
+    shell:
+        'wget -nc -O genome/genome.fna.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.fna.gz'
+        'gzip -d -f genome/genome.fna.gz'
 
-#     shell:
+rule get_genome_annotations:
+    input:
+    output:
+        'genome/annotations.gtf'
+    shell:
+        'wget -nc -O genome/annotations.gtf.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.gtf.gz'
+        'gzip -f -d genome/annotations.gtf.gz'

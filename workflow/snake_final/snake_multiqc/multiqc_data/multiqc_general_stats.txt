@@ -1,0 +1,5 @@
+Sample	FastQC_mqc-generalstats-fastqc-percent_duplicates	FastQC_mqc-generalstats-fastqc-avg_sequence_length	FastQC_mqc-generalstats-fastqc-percent_fails	FastQC_mqc-generalstats-fastqc-total_sequences	FastQC_mqc-generalstats-fastqc-percent_gc	FastQC_mqc-generalstats-fastqc-median_sequence_length
+1dpf-AB-C-1_R1_001	51.12672228390455	147.50039211211623	27.27272727272727	28342659.0	46.0	150
+1dpf-AB-C-1_R2_001	43.59964514788777	147.53871914417064	18.181818181818183	28342659.0	46.0	150
+2dpf-AB-C-1_R1_001	47.68725855362249	146.98633789783122	18.181818181818183	27714549.0	44.0	150
+2dpf-AB-C-1_R2_001	39.94127899645703	147.0371511006728	18.181818181818183	27714549.0	45.0	150

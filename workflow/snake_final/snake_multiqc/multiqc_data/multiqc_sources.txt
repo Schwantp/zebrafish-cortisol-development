@@ -1,0 +1,5 @@
+Module	Section	Sample Name	Source
+FastQC	all_sections	2dpf-AB-C-1_R2_001	/data/users/schwantp4798/zebrafish-cortisol-development/workflow/snake_trimmed/snake_qc/2dpf-AB-C-1_R2_001_fastqc.zip
+FastQC	all_sections	1dpf-AB-C-1_R1_001	/data/users/schwantp4798/zebrafish-cortisol-development/workflow/snake_trimmed/snake_qc/1dpf-AB-C-1_R1_001_fastqc.zip
+FastQC	all_sections	1dpf-AB-C-1_R2_001	/data/users/schwantp4798/zebrafish-cortisol-development/workflow/snake_trimmed/snake_qc/1dpf-AB-C-1_R2_001_fastqc.zip
+FastQC	all_sections	2dpf-AB-C-1_R1_001	/data/users/schwantp4798/zebrafish-cortisol-development/workflow/snake_trimmed/snake_qc/2dpf-AB-C-1_R1_001_fastqc.zip
