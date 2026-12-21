@@ -21,3 +21,5 @@ The full analysis is contained in the jupyter notebook `rna_seq_analysis.ipynb`.
 ### snakemake
 The directory `workflow/` contains a duplicate workflow as is contained in `rna_seq_analysis.ipynb`, with duplicate folders created inside the `workflow/` directory.
 * `snake_` is appended to the from of folders containing fastqs to illustrate that the snakemake workflow was tested on a different subset of fastqs than `rna_seq_analysis.ipynb`
+* two different config files exist in the `workflow/` directory. Use `snake_config-short.yaml` for the dataset the author used during testing, or `snake_config-long.yaml` for the dataset containing every fastq (with the exception of `1dpf-fmr1-V-3_S1_L001_I1_001.fastq` and `1dpf-fmr1-V-3_S1_L001_I2_001.fastq`, which were excluded from consideration during beta testing in `rna_seq_analysis.ipynb`)
+* the snakefile generates duplicates that are rather large. It is best to choose one of `rna_seq_analysis.ipynb` and snakemake to run if hard drive space is a concern, as they lead to the same analysis.
