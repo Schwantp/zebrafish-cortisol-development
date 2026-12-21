@@ -70,10 +70,10 @@ rule trim_qc:
 rule get_genome:
     input:
     output:
-        'genome/genome.fna'
+        'workflow/genome/genome.fna'
     shell:
-        'wget -nc -O genome/genome.fna.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.fna.gz'
-        'gzip -d -f genome/genome.fna.gz'
+        'wget -nc -O workflow/genome/genome.fna.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.fna.gz'
+        'gzip -d -f workflow/genome/genome.fna.gz'
 
 # TODO: check whether this runs without error
 rule get_genome_annotations:
