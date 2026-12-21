@@ -45,7 +45,6 @@ rule fastqc:
 
 rule trim:
     input:
-        # "00_fastq/{sample}.fastq.gz"
         R1="00_fastq/{sample}_R1_001.fastq.gz",
         R2="00_fastq/{sample}_R2_001.fastq.gz"
     output:
@@ -117,31 +116,31 @@ rule star_suffix_array:
 # TODO: check whether this runs without error
 rule star_first_pass:
     input:
-        'genome/star/SA'
+        'workflow/genome/star/SA'
     output:
-        'star/first-pass.final.out'
+        'workflow/star/first-pass.final.out'
     threads: 32
     shell:
         """
         STAR \
             --runThreadN 32 \
             --runMode alignReads \
-            --genomeDir genome/star \
+            --genomeDir workflow/genome/star \
             --readFilesManifest manifest.tsv \
             --readFilesCommand zcat \
             --outSAMtype BAM Unsorted \
             --outSAMunmapped Within \
-            --outFileNamePrefix star/
-        mv star/Log.final.out star/first-pass.final.out
+            --outFileNamePrefix workflow/star/
+        mv workflow/star/Log.final.out workflow/star/first-pass.final.out
         """
 
 # TODO: check to see whether this runs
 rule star_second_pass:
     input:
-        'star/first-pass.final.out'
+        'workflow/star/first-pass.final.out'
     output:
-        'star/second-pass.final.out',
-        'star/Aligned.out.bam'
+        'workflow/star/second-pass.final.out',
+        'workflow/star/Aligned.out.bam'
     threads: 32
 # do I need to specify workflow/star/SJ.out.tab as an input file?
     shell:
@@ -149,26 +148,26 @@ rule star_second_pass:
         STAR \
             --runThreadN 32 \
             --runMode alignReads \
-            --genomeDir genome/star \
+            --genomeDir workflow/genome/star \
             --readFilesManifest manifest.tsv \
             --readFilesCommand zcat \
             --outSAMtype BAM Unsorted \
             --outSAMunmapped Within \
             --outSAMattributes NH HI AS nM RG \
-            --outFileNamePrefix star/ \
+            --outFileNamePrefix workflow/star/ \
             --limitSjdbInsertNsj 2535431 \
-            --sjdbFileChrStartEnd star/SJ.out.tab
-        mv star/Log.final.out star/second-pass.final.out
+            --sjdbFileChrStartEnd workflow/star/SJ.out.tab
+        mv workflow/star/Log.final.out workflow/star/second-pass.final.out
         """
 
 # TODO: check and see if this runs
 # COMPLETED: check and make sure it waits for the second pass alignment before doing the sort
 rule sort:
     input:
-        'star/Aligned.out.bam'
+        'workflow/star/Aligned.out.bam'
     output:
-        'star/Aligned_sorted.out.bam'
-        # 'workflow/star/Aligned_sorted.bam'
+        # 'star/Aligned_sorted.out.bam'
+        'workflow/star/Aligned_sorted.bam'
     threads: 32
     shell:
         'samtools sort -@ {threads} -o {output} {input}'
@@ -177,8 +176,8 @@ rule sort:
 # no idea if it finishes because I'm not willing to wait 20 hrs a second time
 rule mark_duplicates:
     input:
-        'star/Aligned_sorted.out.bam'
-        # 'workflow/star/Aligned_sorted.bam'
+        # 'star/Aligned_sorted.out.bam'
+        'workflow/star/Aligned_sorted.bam'
     output:
         'workflow/alignment/star.bam'
     shell:
@@ -194,7 +193,7 @@ rule mark_duplicates:
 # COMPLETED: runs to completion
 rule count:
     input:
-        star='alignment/star.bam',
+        star='workflow/alignment/star.bam',
         annotations='workflow/genome/annotations.gtf'
     output:
         'workflow/alignment/star_counts.tsv'
@@ -223,4 +222,5 @@ rule python_script_for_data_vis:
         'workflow/snake_final/snake_figures/volcano_plot_cortisol_vs_vehicle.png',
         'workflow/snake_final/DEGs_cortisol_vs_vehicle.csv'
     script:
+        # no workflow here because the snakefile is already in workflow/
         'data_vis_py_script.py'
