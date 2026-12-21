@@ -13,7 +13,7 @@ rule all:
         # 'star/second-pass.final.out'
         # 'star/Aligned_sorted.bam'
         # 'alignment/star.bam'
-        'alignment/star_counts.tsv'
+        'workflow/alignment/star_counts.tsv'
         # # expand is a python function and you can add lists with +  in python
 
 rule all_multiqcs:
@@ -79,108 +79,106 @@ rule get_genome:
 rule get_genome_annotations:
     input:
     output:
-        'genome/annotations.gtf'
+        'workflow/genome/annotations.gtf'
     shell:
-        'wget -nc -O genome/annotations.gtf.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.gtf.gz'
-        'gzip -f -d genome/annotations.gtf.gz'
+        'wget -nc -O workflow/genome/annotations.gtf.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.gtf.gz'
+        'gzip -f -d workflow/genome/annotations.gtf.gz'
 
 # TODO: check whether this runs without error
-# star won't be doubled in pipeline because
-# it's large and memory intensive
-# it can't be split into smaller chunks so we can't run a smaller test dataset on it
+# I've changed my mind
 rule star_suffix_array:
     input:
-        genome='genome/genome.fna',
-        annotations='genome/annotations.gtf'
+        genome='workflow/genome/genome.fna',
+        annotations='workflow/genome/annotations.gtf'
     output:
-        'genome/star/SA'
+        'workflow/genome/star/SA'
     threads:
         32
     shell:
 # max sequence length is 150 so sjdb Overhang =149
         'STAR \
---runThreadN {threads} \
---runMode genomeGenerate \
---genomeDir genome/star \
---genomeFastaFiles {input.genome} \
---sjdbGTFfile {input.annotations} \
---sjdbOverhang 49 \
---genomeSAindexNbases 13'
+            --runThreadN {threads} \
+            --runMode genomeGenerate \
+            --genomeDir workflow/genome/star \
+            --genomeFastaFiles {input.genome} \
+            --sjdbGTFfile {input.annotations} \
+            --sjdbOverhang 49 \
+            --genomeSAindexNbases 13'
 
 
 # TODO: check whether this runs without error
 rule star_first_pass:
     input:
-        'genome/star/SA'
+        'workflow/genome/star/SA'
     output:
-        'star/first-pass.final.out'
+        'workflow/star/first-pass.final.out'
     threads: 32
     shell:
         'STAR \
---runThreadN 32 \
---runMode alignReads \
---genomeDir genome/star \
---readFilesManifest manifest.tsv \
---readFilesCommand zcat \
---outSAMtype BAM Unsorted \
---outSAMunmapped Within \
---outFileNamePrefix star/'
-        'mv star/Log.final.out star/first-pass.final.out'
+            --runThreadN 32 \
+            --runMode alignReads \
+            --genomeDir workflow/genome/star \
+            --readFilesManifest manifest.tsv \
+            --readFilesCommand zcat \
+            --outSAMtype BAM Unsorted \
+            --outSAMunmapped Within \
+            --outFileNamePrefix workflow/star/'
+        'mv workflow/star/Log.final.out workflow/star/first-pass.final.out'
 
 # TODO: check to see whether this runs
 rule star_second_pass:
     input:
-        'star/first-pass.final.out'
+        'workflow/star/first-pass.final.out'
     output:
-        'star/second-pass.final.out',
-        'star/Aligned.out.bam'
+        'workflow/star/second-pass.final.out',
+        'workflow/star/Aligned.out.bam'
     threads: 32
+# do I need to specify workflow/star/SJ.out.tab as an input file?
     shell:
         'STAR \
---runThreadN 32 \
---runMode alignReads \
---genomeDir genome/star \
---readFilesManifest manifest.tsv \
---readFilesCommand zcat \
---outSAMtype BAM Unsorted \
---outSAMunmapped Within \
---outSAMattributes NH HI AS nM RG \
---outFileNamePrefix star/ \
---limitSjdbInsertNsj 2535431 \
---sjdbFileChrStartEnd star/SJ.out.tab'
-        'mv star/Log.final.out star/second-pass.final.out'
+            --runThreadN 32 \
+            --runMode alignReads \
+            --genomeDir workflow/genome/star \
+            --readFilesManifest manifest.tsv \
+            --readFilesCommand zcat \
+            --outSAMtype BAM Unsorted \
+            --outSAMunmapped Within \
+            --outSAMattributes NH HI AS nM RG \
+            --outFileNamePrefix workflow/star/ \
+            --limitSjdbInsertNsj 2535431 \
+            --sjdbFileChrStartEnd workflow/star/SJ.out.tab'
+        'mv workflow/star/Log.final.out workflow/star/second-pass.final.out'
 
 # TODO: check and see if this runs
 # TODO: check and make sure it waits for the second pass alignment before doing the sort
 rule sort:
     input:
-        'star/Aligned.out.bam'
+        'workflow/star/Aligned.out.bam'
     output:
-        'star/Aligned_sorted.bam'
+        'workflow/star/Aligned_sorted.bam'
     threads: 32
     shell:
         'samtools sort -@ {threads} -o {output} {input}'
 
 rule mark_duplicates:
     input:
-        'star/Aligned_sorted.bam'
+        'workflow/star/Aligned_sorted.bam'
     output:
-        'alignment/star.bam'
+        'workflow/alignment/star.bam'
     shell:
         'picard MarkDuplicates \
             -I {input}\
-            -M alignment/star_duplicates \
+            -M workflow/alignment/star_duplicates \
             -O {output} \
             --VALIDATION_STRINGENCY SILENT \
             --TMP_DIR alignment/tmp'
 
 rule count:
     input:
-        star='alignment/star.bam',
-        annotations='genome/annotations.gtf'
-        
+        star='workflow/alignment/star.bam',
+        annotations='workflow/genome/annotations.gtf'
     output:
-        'alignment/star_counts.tsv'
+        'workflow/alignment/star_counts.tsv'
     threads: 32
     shell:
         'featureCounts \
@@ -195,3 +193,4 @@ rule count:
             -a {input.annotations} \
             -o {output} \
             --verbose'
+
