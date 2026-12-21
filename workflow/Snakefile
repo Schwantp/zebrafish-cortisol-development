@@ -23,11 +23,12 @@ rule all_multiqcs:
         # we do however need to use expand anyways so that we can use this as our "all" that names all the files we want to produce
         trimmed_qc=expand('workflow/snake_trimmed/snake_qc/{fastq}_R1_001_fastqc.html', fastq=config['fastqs']) + expand('workflow/snake_trimmed/snake_qc/{fastq}_R2_001_fastqc.html', fastq=config['fastqs']),
         fastq_qc=expand("workflow/snake_fastq/snake_qc/{fastq}_R1_001_fastqc.html", fastq=config['fastqs']) + expand("workflow/snake_fastq/snake_qc/{fastq}_R2_001_fastqc.html", fastq=config['fastqs']),
-        qualimap_bam='workflow/snake_qualimap/star/bam'
+        qualimap_bam='workflow/snake_qualimap/star/bam',
+        qualimap_rnaseq='workflow/snake_qualimap/star/rnaseq'
     output:
         'workflow/snake_final/snake_multiqc/multiqc_report.html'
     shell:
-        'multiqc --force --outdir workflow/snake_final/snake_multiqc workflow/snake_trimmed/snake_qc/ workflow/snake_fastq/snake_qc/ workflow/snake_qualimap/star/bam'
+        'multiqc --force --outdir workflow/snake_final/snake_multiqc workflow/snake_trimmed/snake_qc/ workflow/snake_fastq/snake_qc/ workflow/snake_qualimap/star/bam workflow/snake_qualimap/star/rnaseq'
         # "multiqc -d fastq/qc --outdir multiqc -n multiqc_report_all.html trimmed/qc"
 
 # notice that sample here isn't the same as sample in rule trim
@@ -236,3 +237,12 @@ rule qualimap_bamqc:
 
     shell:
         'qualimap bamqc -nt {threads} --java-mem-size=64G -outdir {output} -bam {input.bam} --feature-file {input.annotations}'
+
+rule qualimap_rnaseq:
+    input:
+        bam='workflow/star/Aligned_sorted.bam',
+        annotations='workflow/genome/annotations.gtf'
+    output:
+        'workflow/snake_qualimap/star/rnaseq'
+    shell:
+        'qualimap rnaseq --java-mem-size=64G -outdir {output} -bam {input.bam} -gtf {input.annotations}'
