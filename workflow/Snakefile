@@ -13,7 +13,8 @@ rule all:
         # 'star/second-pass.final.out'
         # 'star/Aligned_sorted.bam'
         # 'alignment/star.bam'
-        'workflow/alignment/star_counts.tsv'
+        # 'workflow/alignment/star_counts.tsv'
+        'workflow/snake_final/DEGs_cortisol_vs_vehicle.csv'
         # # expand is a python function and you can add lists with +  in python
 
 rule all_multiqcs:
@@ -89,8 +90,8 @@ rule get_genome_annotations:
         gzip -f -d workflow/genome/annotations.gtf.gz
         """
 
-# TODO: check whether this runs without error
-# I've changed my mind
+# COMPLETED: check whether this runs without error
+# 
 rule star_suffix_array:
     input:
         genome='workflow/genome/genome.fna',
@@ -116,31 +117,31 @@ rule star_suffix_array:
 # TODO: check whether this runs without error
 rule star_first_pass:
     input:
-        'workflow/genome/star/SA'
+        'genome/star/SA'
     output:
-        'workflow/star/first-pass.final.out'
+        'star/first-pass.final.out'
     threads: 32
     shell:
         """
         STAR \
             --runThreadN 32 \
             --runMode alignReads \
-            --genomeDir workflow/genome/star \
+            --genomeDir genome/star \
             --readFilesManifest manifest.tsv \
             --readFilesCommand zcat \
             --outSAMtype BAM Unsorted \
             --outSAMunmapped Within \
-            --outFileNamePrefix workflow/star/
-        mv workflow/star/Log.final.out workflow/star/first-pass.final.out
+            --outFileNamePrefix star/
+        mv star/Log.final.out star/first-pass.final.out
         """
 
 # TODO: check to see whether this runs
 rule star_second_pass:
     input:
-        'workflow/star/first-pass.final.out'
+        'star/first-pass.final.out'
     output:
-        'workflow/star/second-pass.final.out',
-        'workflow/star/Aligned.out.bam'
+        'star/second-pass.final.out',
+        'star/Aligned.out.bam'
     threads: 32
 # do I need to specify workflow/star/SJ.out.tab as an input file?
     shell:
@@ -148,32 +149,36 @@ rule star_second_pass:
         STAR \
             --runThreadN 32 \
             --runMode alignReads \
-            --genomeDir workflow/genome/star \
+            --genomeDir genome/star \
             --readFilesManifest manifest.tsv \
             --readFilesCommand zcat \
             --outSAMtype BAM Unsorted \
             --outSAMunmapped Within \
             --outSAMattributes NH HI AS nM RG \
-            --outFileNamePrefix workflow/star/ \
+            --outFileNamePrefix star/ \
             --limitSjdbInsertNsj 2535431 \
-            --sjdbFileChrStartEnd workflow/star/SJ.out.tab
-        mv workflow/star/Log.final.out workflow/star/second-pass.final.out
+            --sjdbFileChrStartEnd star/SJ.out.tab
+        mv star/Log.final.out star/second-pass.final.out
         """
 
 # TODO: check and see if this runs
-# TODO: check and make sure it waits for the second pass alignment before doing the sort
+# COMPLETED: check and make sure it waits for the second pass alignment before doing the sort
 rule sort:
     input:
-        'workflow/star/Aligned.out.bam'
+        'star/Aligned.out.bam'
     output:
-        'workflow/star/Aligned_sorted.bam'
+        'star/Aligned_sorted.out.bam'
+        # 'workflow/star/Aligned_sorted.bam'
     threads: 32
     shell:
         'samtools sort -@ {threads} -o {output} {input}'
 
+# Completed: check and see if this starts running
+# no idea if it finishes because I'm not willing to wait 20 hrs a second time
 rule mark_duplicates:
     input:
-        'workflow/star/Aligned_sorted.bam'
+        'star/Aligned_sorted.out.bam'
+        # 'workflow/star/Aligned_sorted.bam'
     output:
         'workflow/alignment/star.bam'
     shell:
@@ -186,9 +191,10 @@ rule mark_duplicates:
             --TMP_DIR alignment/tmp
         """
 
+# COMPLETED: runs to completion
 rule count:
     input:
-        star='workflow/alignment/star.bam',
+        star='alignment/star.bam',
         annotations='workflow/genome/annotations.gtf'
     output:
         'workflow/alignment/star_counts.tsv'
@@ -209,3 +215,12 @@ rule count:
             --verbose
         """
 
+rule python_script_for_data_vis:
+    input:
+        'workflow/alignment/star_counts.tsv'
+    output:
+        'workflow/snake_final/snake_figures/PCA_transformed.png',
+        'workflow/snake_final/snake_figures/volcano_plot_cortisol_vs_vehicle.png',
+        'workflow/snake_final/DEGs_cortisol_vs_vehicle.csv'
+    script:
+        'data_vis_py_script.py'
