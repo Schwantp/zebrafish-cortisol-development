@@ -1,4 +1,4 @@
-configfile: "workflow/snake_config-long.yaml"
+configfile: "workflow/snake_config-short.yaml"
 
 # command line to show directed acyclic graph
 # snakemake --dag | dot -Tsvg > workflow/dag.svg
@@ -22,11 +22,12 @@ rule all_multiqcs:
         # we don't actually need to name each input file individually in our shell script
         # we do however need to use expand anyways so that we can use this as our "all" that names all the files we want to produce
         trimmed_qc=expand('workflow/snake_trimmed/snake_qc/{fastq}_R1_001_fastqc.html', fastq=config['fastqs']) + expand('workflow/snake_trimmed/snake_qc/{fastq}_R2_001_fastqc.html', fastq=config['fastqs']),
-        fastq_qc=expand("workflow/snake_fastq/snake_qc/{fastq}_R1_001_fastqc.html", fastq=config['fastqs']) + expand("workflow/snake_fastq/snake_qc/{fastq}_R2_001_fastqc.html", fastq=config['fastqs'])
+        fastq_qc=expand("workflow/snake_fastq/snake_qc/{fastq}_R1_001_fastqc.html", fastq=config['fastqs']) + expand("workflow/snake_fastq/snake_qc/{fastq}_R2_001_fastqc.html", fastq=config['fastqs']),
+        qualimap_bam='workflow/snake_qualimap/star/bam'
     output:
         'workflow/snake_final/snake_multiqc/multiqc_report.html'
     shell:
-        'multiqc --force --outdir workflow/snake_final/snake_multiqc workflow/snake_trimmed/snake_qc/ workflow/snake_fastq/snake_qc/'
+        'multiqc --force --outdir workflow/snake_final/snake_multiqc workflow/snake_trimmed/snake_qc/ workflow/snake_fastq/snake_qc/ workflow/snake_qualimap/star/bam'
         # "multiqc -d fastq/qc --outdir multiqc -n multiqc_report_all.html trimmed/qc"
 
 # notice that sample here isn't the same as sample in rule trim
@@ -224,3 +225,14 @@ rule python_script_for_data_vis:
     script:
         # no workflow here because the snakefile is already in workflow/
         'data_vis_py_script.py'
+
+rule qualimap_bamqc:
+    input:
+        bam='workflow/star/Aligned_sorted.bam',
+        annotations='workflow/genome/annotations.gtf'
+    output:
+        'workflow/snake_qualimap/star/bam'
+    threads: 32
+
+    shell:
+        'qualimap bamqc -nt {threads} --java-mem-size=64G -outdir {output} -bam {input.bam} --feature-file {input.annotations}'
