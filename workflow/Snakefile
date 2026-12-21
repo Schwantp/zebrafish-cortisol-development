@@ -1,4 +1,4 @@
-configfile: "workflow/snake_config.yaml"
+configfile: "workflow/snake_config-short.yaml"
 
 # command line to show directed acyclic graph
 # snakemake --dag | dot -Tsvg > workflow/dag.svg
