@@ -66,9 +66,7 @@ rule trim_qc:
     shell:
         'fastqc -t {threads} {input} -o workflow/snake_trimmed/snake_qc'
 
-# TODO: check whether this runs without error
-# no
-# alas
+# COMPLETED: runs without error
 # https://stackoverflow.com/questions/45553762/recommended-way-to-do-multiple-shell-commands-with-shell
 rule get_genome:
     input:
@@ -86,8 +84,10 @@ rule get_genome_annotations:
     output:
         'workflow/genome/annotations.gtf'
     shell:
-        'wget -nc -O workflow/genome/annotations.gtf.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.gtf.gz'
-        'gzip -f -d workflow/genome/annotations.gtf.gz'
+        """
+        wget -nc -O workflow/genome/annotations.gtf.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/040/795/GCF_052040795.1_GRCz12ab/GCF_052040795.1_GRCz12ab_genomic.gtf.gz
+        gzip -f -d workflow/genome/annotations.gtf.gz
+        """
 
 # TODO: check whether this runs without error
 # I've changed my mind
@@ -101,14 +101,16 @@ rule star_suffix_array:
         32
     shell:
 # max sequence length is 150 so sjdb Overhang =149
-        'STAR \
+        """
+        STAR \
             --runThreadN {threads} \
             --runMode genomeGenerate \
             --genomeDir workflow/genome/star \
             --genomeFastaFiles {input.genome} \
             --sjdbGTFfile {input.annotations} \
             --sjdbOverhang 49 \
-            --genomeSAindexNbases 13'
+            --genomeSAindexNbases 13
+        """
 
 
 # TODO: check whether this runs without error
@@ -119,7 +121,8 @@ rule star_first_pass:
         'workflow/star/first-pass.final.out'
     threads: 32
     shell:
-        'STAR \
+        """
+        STAR \
             --runThreadN 32 \
             --runMode alignReads \
             --genomeDir workflow/genome/star \
@@ -127,8 +130,9 @@ rule star_first_pass:
             --readFilesCommand zcat \
             --outSAMtype BAM Unsorted \
             --outSAMunmapped Within \
-            --outFileNamePrefix workflow/star/'
-        'mv workflow/star/Log.final.out workflow/star/first-pass.final.out'
+            --outFileNamePrefix workflow/star/
+        mv workflow/star/Log.final.out workflow/star/first-pass.final.out
+        """
 
 # TODO: check to see whether this runs
 rule star_second_pass:
@@ -140,7 +144,8 @@ rule star_second_pass:
     threads: 32
 # do I need to specify workflow/star/SJ.out.tab as an input file?
     shell:
-        'STAR \
+        """
+        STAR \
             --runThreadN 32 \
             --runMode alignReads \
             --genomeDir workflow/genome/star \
@@ -151,8 +156,9 @@ rule star_second_pass:
             --outSAMattributes NH HI AS nM RG \
             --outFileNamePrefix workflow/star/ \
             --limitSjdbInsertNsj 2535431 \
-            --sjdbFileChrStartEnd workflow/star/SJ.out.tab'
-        'mv workflow/star/Log.final.out workflow/star/second-pass.final.out'
+            --sjdbFileChrStartEnd workflow/star/SJ.out.tab
+        mv workflow/star/Log.final.out workflow/star/second-pass.final.out
+        """
 
 # TODO: check and see if this runs
 # TODO: check and make sure it waits for the second pass alignment before doing the sort
@@ -171,12 +177,14 @@ rule mark_duplicates:
     output:
         'workflow/alignment/star.bam'
     shell:
-        'picard MarkDuplicates \
+        """
+        picard MarkDuplicates \
             -I {input}\
             -M workflow/alignment/star_duplicates \
             -O {output} \
             --VALIDATION_STRINGENCY SILENT \
-            --TMP_DIR alignment/tmp'
+            --TMP_DIR alignment/tmp
+        """
 
 rule count:
     input:
@@ -186,7 +194,8 @@ rule count:
         'workflow/alignment/star_counts.tsv'
     threads: 32
     shell:
-        'featureCounts \
+        """
+        featureCounts \
             {input.star} \
             -T {threads} \
             -p \
@@ -197,5 +206,6 @@ rule count:
             -s 2 \
             -a {input.annotations} \
             -o {output} \
-            --verbose'
+            --verbose
+        """
 
